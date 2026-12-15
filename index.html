@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1769d2">
+<title>ELVORA PLATFORM</title>
+<style>
+:root{--blue:#1769d2;--dark:#10213b;--bg:#f4f7fc;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--dark)}
+header{background:white;padding:15px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px #0000000b}
+.logo{font-size:23px;font-weight:900;color:var(--blue);letter-spacing:1px}
+nav{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+button{cursor:pointer;border:0;border-radius:9px;padding:11px 15px;font-weight:bold}
+.primary{background:var(--blue);color:white}
+.light{background:#eaf2ff;color:var(--blue)}
+input,textarea,select{width:100%;padding:13px;border:1px solid #dce3ef;border-radius:9px;margin:7px 0 14px;font:inherit}
+.container{max-width:1100px;margin:auto;padding:25px 18px}
+.hero{background:linear-gradient(120deg,#102b55,#1769d2);color:white;border-radius:20px;padding:45px 25px;margin-top:15px}
+.hero h1{font-size:clamp(30px,6vw,48px);max-width:650px;margin:0 0 15px}
+.hero p{color:#dceaff;line-height:1.7}
+.search{display:flex;gap:8px;background:white;padding:7px;border-radius:12px;max-width:600px;margin-top:25px}
+.search input{border:0;margin:0;min-width:0}
+.search button{flex-shrink:0}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:32px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.card{background:white;padding:16px;border-radius:15px;box-shadow:0 3px 15px #142b5010}
+.product-img{height:145px;background:#eaf2ff;border-radius:11px;display:grid;place-items:center;font-size:52px}
+.price{font-weight:900;color:var(--blue);font-size:19px}
+.card h3{margin-bottom:7px}
+.small{font-size:12px;color:#78869a}
+.actions{display:flex;gap:8px;margin-top:12px}
+.actions button{flex:1}
+.category{display:flex;gap:10px;overflow:auto;padding:5px 0}
+.category button{white-space:nowrap;background:white;color:var(--dark)}
+.category button.active{background:var(--blue);color:white}
+.panel{background:white;border-radius:15px;padding:22px;margin-top:20px}
+.hidden{display:none!important}
+footer{text-align:center;padding:30px;color:#78869a}
+.modal{position:fixed;inset:0;background:#07172bc9;z-index:20;display:grid;place-items:center;padding:15px}
+.modal-box{background:white;border-radius:16px;padding:24px;width:100%;max-width:430px;max-height:90vh;overflow:auto}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#10213b;color:white;padding:13px 20px;border-radius:10px;display:none;z-index:50}
+@media(max-width:600px){header{padding:12px}.logo{font-size:19px}nav{gap:5px}nav button{padding:9px;font-size:12px}.hero{padding:30px 20px}.container{padding:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:10px}.product-img{height:110px}.search button{padding:10px}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">ELVORA.</div>
+ <nav>
+  <button class="light" onclick="showPage('home')">Accueil</button>
+  <button class="light" onclick="showPage('dashboard')">Espace</button>
+  <button class="light" onclick="showPage('cart')">Panier (<span id="cartCount">0</span>)</button>
+  <button class="primary" onclick="auth()">Connexion</button>
+ </nav>
+</header>
+
+<main class="container">
+<section id="home">
+ <div class="hero">
+  <p>THE DIGITAL WORLD</p>
+  <h1>Discover. Connect. Grow.</h1>
+  <p>Découvrez des produits et services. Développez votre activité avec ELVORA.</p>
+  <div class="search">
+   <input id="search" placeholder="Rechercher un produit..." oninput="renderProducts()">
+   <button class="primary" onclick="renderProducts()">Rechercher</button>
+  </div>
+ </div>
+ <div class="section-title"><h2>Explorer</h2></div>
+ <div class="category" id="categories"></div>
+ <div class="section-title">
+  <h2>Produits disponibles</h2>
+  <button class="light" onclick="showPage('publish')">+ Publier</button>
+ </div>
+ <div class="grid" id="products"></div>
+</section>
+
+<section id="dashboard" class="hidden">
+ <h1>Mon espace</h1>
+ <div class="panel">
+  <h2 id="welcome">Bienvenue sur ELVORA</h2>
+  <p class="small">Votre espace personnel.</p>
+  <p>Produits publiés : <b id="myProducts">0</b></p>
+  <p>Articles dans le panier : <b id="myCart">0</b></p>
+  <button class="primary" onclick="showPage('publish')">Publier un produit</button>
+  <button class="light" onclick="logout()">Déconnexion</button>
+ </div>
+</section>
+
+<section id="publish" class="hidden">
+ <h1>Publier une annonce</h1>
+ <div class="panel">
+  <label>Nom du produit</label><input id="pname" placeholder="Ex : Écouteur Bluetooth">
+  <label>Prix (Ar)</label><input id="pprice" type="number" min="0" placeholder="Ex : 25000">
+  <label>Catégorie</label>
+  <select id="pcat">
+   <option>Technologie</option><option>Mode</option><option>Maison</option><option>Services</option><option>Autre</option>
+  </select>
+  <label>Emoji du produit</label><input id="pemoji" maxlength="4" placeholder="Ex : 🎧">
+  <label>Description</label><textarea id="pdesc" placeholder="Décrivez votre produit..."></textarea>
+  <button class="primary" onclick="publish()">Publier maintenant</button>
+ </div>
+</section>
+
+<section id="cart" class="hidden">
+ <h1>Mon panier</h1>
+ <div id="cartItems"></div>
+ <div class="panel">
+  <h3>Total : <span id="total">0 Ar</span></h3>
+  <button class="primary" onclick="checkout()">Contacter le vendeur</button>
+ </div>
+</section>
+</main>
+
+<div id="authModal" class="modal hidden">
+ <div class="modal-box">
+  <div class="row"><h2>Créer un compte</h2><button class="light" onclick="closeAuth()">✕</button></div>
+  <input id="username" placeholder="Votre nom">
+  <input id="email" type="email" placeholder="Adresse e-mail">
+  <input id="password" type="password" placeholder="Mot de passe">
+  <button class="primary" style="width:100%" onclick="register()">Créer mon compte</button>
+  <p class="small">Prototype : les données restent sur cet appareil. Ne saisissez pas de vrai mot de passe sensible.</p>
+ </div>
+</div>
+<div id="toast"></div>
+<footer>© 2026 ELVORA PLATFORM · Built for the future.</footer>
+
+<script>
+const defaults=[
+ {id:1,name:"Écouteurs Bluetooth",price:25000,cat:"Technologie",emoji:"🎧",desc:"Écouteurs sans fil."},
+ {id:2,name:"Smartphone",price:350000,cat:"Technologie",emoji:"📱",desc:"Téléphone mobile."},
+ {id:3,name:"Sac élégant",price:45000,cat:"Mode",emoji:"👜",desc:"Sac pour tous les jours."},
+ {id:4,name:"Lampe moderne",price:30000,cat:"Maison",emoji:"💡",desc:"Éclairage moderne."},
+ {id:5,name:"Design graphique",price:20000,cat:"Services",emoji:"🎨",desc:"Service de création graphique."},
+ {id:6,name:"Montre",price:55000,cat:"Mode",emoji:"⌚",desc:"Montre élégante."}
+];
+const get=(key,def)=>{try{return JSON.parse(localStorage.getItem(key))??def}catch{return def}};
+let products=get("elvora_products",defaults);
+let cart=get("elvora_cart",[]);
+let user=get("elvora_user",null);
+let category="Tous";
+
+function save(){
+ localStorage.setItem("elvora_products",JSON.stringify(products));
+ localStorage.setItem("elvora_cart",JSON.stringify(cart));
+}
+function toast(msg){
+ let t=document.getElementById("toast");
+ t.textContent=msg;t.style.display="block";
+ setTimeout(()=>t.style.display="none",2500);
+}
+function showPage(page){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(page).classList.remove("hidden");
+ if(page==="dashboard")updateDashboard();
+ if(page==="cart")renderCart();
+ window.scrollTo(0,0);
+}
+function renderCategories(){
+ let cats=["Tous",...new Set(products.map(p=>p.cat))];
+ document.getElementById("categories").innerHTML=cats.map(c=>
+ `<button class="${category===c?'active':''}" onclick="setCategory('${c}')">${c}</button>`
+ ).join("");
+}
+function setCategory(c){category=c;renderProducts()}
+function renderProducts(){
+ renderCategories();
+ let q=document.getElementById("search").value.toLowerCase();
+ let list=products.filter(p=>(category==="Tous"||p.cat===category)&&p.name.toLowerCase().includes(q));
+ document.getElementById("products").innerHTML=list.map(p=>`
+ <article class="card">
+ <div class="product-img">${escapeHTML(p.emoji||"📦")}</div>
+ <p class="small">${escapeHTML(p.cat)}</p>
+ <h3>${escapeHTML(p.name)}</h3>
+ <p class="small">${escapeHTML(p.desc||"")}</p>
+ <div class="price">${Number(p.price).toLocaleString("fr-FR")} Ar</div>
+ <div class="actions">
+ <button class="light" onclick="addCart(${p.id})">Ajouter</button>
+ </div></article>`).join("")||"<p>Aucun produit trouvé.</p>";
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function addCart(id){
+ cart.push(id);save();updateCounts();toast("Ajouté au panier !");
+}
+function updateCounts(){
+ document.getElementById("cartCount").textContent=cart.length;
+ document.getElementById("myCart").textContent=cart.length;
+}
+function renderCart(){
+ let items=cart.map(id=>products.find(p=>p.id===id)).filter(Boolean);
+ document.getElementById("cartItems").innerHTML=items.map((p,i)=>`
+ <div class="panel row"><span>${escapeHTML(p.emoji)} ${escapeHTML(p.name)}</span>
+ <b>${Number(p.price).toLocaleString("fr-FR")} Ar</b>
+ <button class="light" onclick="removeCart(${i})">✕</button></div>`).join("")||"<p>Votre panier est vide.</p>";
+ document.getElementById("total").textContent=items.reduce((a,p)=>a+Number(p.price),0).toLocaleString("fr-FR")+" Ar";
+}
+function removeCart(i){cart.splice(i,1);save();updateCounts();renderCart()}
+function auth(){if(user){showPage("dashboard")}else document.getElementById("authModal").classList.remove("hidden")}
+function closeAuth(){document.getElementById("authModal").classList.add("hidden")}
+function register(){
+ let name=document.getElementById("username").value.trim();
+ let email=document.getElementById("email").value.trim();
+ let password=document.getElementById("password").value;
+ if(!name||!email||password.length<6){toast("Remplissez les champs. Mot de passe de 6 caractères minimum.");return}
+ user={name,email};
+ localStorage.setItem("elvora_user",JSON.stringify(user));
+ closeAuth();updateDashboard();toast("Bienvenue "+name+" !");
+}
+function logout(){
+ user=null;localStorage.removeItem("elvora_user");
+ toast("Déconnexion effectuée");showPage("home");
+}
+function updateDashboard(){
+ document.getElementById("welcome").textContent=user?"Bienvenue, "+user.name:"Bienvenue sur ELVORA";
+ document.getElementById("myProducts").textContent=products.filter(p=>p.owner===user?.email).length;
+ updateCounts();
+}
+function publish(){
+ if(!user){toast("Connectez-vous pour publier.");auth();return}
+ let name=document.getElementById("pname").value.trim();
+ let price=Number(document.getElementById("pprice").value);
+ let cat=document.getElementById("pcat").value;
+ let emoji=document.getElementById("pemoji").value.trim()||"📦";
+ let desc=document.getElementById("pdesc").value.trim();
+ if(!name||!price||price<0){toast("Nom et prix valides obligatoires.");return}
+ products.unshift({id:Date.now(),name,price,cat,emoji,desc,owner:user.email});
+ save();renderProducts();showPage("home");toast("Annonce publiée !");
+}
+function checkout(){
+ if(!cart.length){toast("Votre panier est vide.");return}
+ toast("Prototype : contactez directement le vendeur pour commander.");
+}
+renderProducts();updateCounts();
+if(user)updateDashboard();
+</script>
+</body>
+</html>
